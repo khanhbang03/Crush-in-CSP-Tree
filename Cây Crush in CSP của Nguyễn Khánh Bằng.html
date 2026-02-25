@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cây Crush in CSP của Nguyễn Khánh Bằng</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    color:white;
+    overflow-x:auto;
+
+    /* BACKGROUND IMAGE */
+    background: url("crush in csp.png") no-repeat center center fixed;
+    background-size: cover;
+}
+
+/* Overlay tối nhẹ để chữ nổi hơn */
+body::before{
+    content:"";
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    z-index:-1;
+}
+
+/* ===== GLOW TITLE ===== */
+h1{
+    text-align:center;
+    margin:30px 0;
+    font-size:42px;
+    color:#00ffe5;
+    text-shadow:
+        0 0 10px #00ffe5,
+        0 0 20px #00ffe5,
+        0 0 40px #00ffe5;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow{
+    from { text-shadow:0 0 10px #00ffe5; }
+    to { text-shadow:0 0 40px #00ffe5, 0 0 80px #00ffe5; }
+}
+
+/* ===== TREE ===== */
+#tree{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:60px;
+    padding-bottom:120px;
+}
+
+.level{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+}
+
+/* ===== NODE ===== */
+.node{
+    width:170px;
+    height:110px;
+    border-radius:16px;
+    overflow:hidden;
+    cursor:pointer;
+    box-shadow:0 0 15px #00ffe5;
+    transition:0.4s ease;
+    backdrop-filter: blur(5px);
+}
+
+.node:hover{
+    transform:scale(1.1);
+    box-shadow:0 0 35px #00ffe5;
+}
+
+.node video{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+/* ===== MODAL ===== */
+#modal{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.92);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+#modal video{
+    width:85%;
+    max-height:85%;
+    border-radius:20px;
+    box-shadow:0 0 40px #00ffe5;
+}
+
+.close{
+    position:absolute;
+    top:20px;
+    right:30px;
+    font-size:40px;
+    cursor:pointer;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌳 Cây Crush in CSP của Nguyễn Khánh Bằng 🌳</h1>
+
+<div id="tree"></div>
+
+<div id="modal">
+    <span class="close">&times;</span>
+    <video controls autoplay></video>
+</div>
+
+<script>
+const totalNodes = 33;
+const tree = document.getElementById("tree");
+
+let index = 1;
+let level = 0;
+
+while(index <= totalNodes){
+    const levelDiv = document.createElement("div");
+    levelDiv.className = "level";
+    const nodesInLevel = Math.pow(2, level);
+
+    for(let i=0; i<nodesInLevel && index<=totalNodes; i++){
+        const node = document.createElement("div");
+        node.className = "node";
+
+        const video = document.createElement("video");
+
+        if(index === 1){
+            video.src = "Người yêu của Nguyễn Khánh Bằng.mp4";
+        } else {
+            video.src = `Người yêu của Nguyễn Khánh Bằng ${index}.mp4`;
+        }
+
+        node.appendChild(video);
+        node.onclick = () => openModal(video.src);
+
+        levelDiv.appendChild(node);
+        index++;
+    }
+
+    tree.appendChild(levelDiv);
+    level++;
+}
+
+const modal = document.getElementById("modal");
+const modalVideo = modal.querySelector("video");
+const closeBtn = document.querySelector(".close");
+
+function openModal(src){
+    modalVideo.src = src;
+    modal.style.display = "flex";
+}
+
+closeBtn.onclick = () => {
+    modalVideo.pause();
+    modal.style.display = "none";
+};
+
+modal.onclick = (e) => {
+    if(e.target === modal){
+        modalVideo.pause();
+        modal.style.display = "none";
+    }
+};
+</script>
+
+</body>
+</html>

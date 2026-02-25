@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cây người yêu của Nguyễn Khánh Bằng</title>
+
+<style>
+body{
+    margin:0;
+    background: radial-gradient(circle at top, #0f2027, #000);
+    font-family: Arial, Helvetica, sans-serif;
+    overflow:auto;
+    color:white;
+}
+
+/* GLOW TITLE */
+h1{
+    text-align:center;
+    margin:30px 0;
+    font-size:40px;
+    color:#00ffe5;
+    text-shadow:0 0 10px #00ffe5,
+                0 0 30px #00ffe5,
+                0 0 60px #00ffe5;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow{
+    from { text-shadow:0 0 10px #00ffe5; }
+    to { text-shadow:0 0 40px #00ffe5,0 0 80px #00ffe5; }
+}
+
+/* TREE CONTAINER */
+#tree-container{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-bottom:200px;
+}
+
+/* LEVEL */
+.level{
+    display:flex;
+    justify-content:center;
+    gap:50px;
+    margin:50px 0;
+}
+
+/* NODE */
+.node{
+    width:160px;
+    height:100px;
+    border-radius:15px;
+    overflow:hidden;
+    cursor:pointer;
+    box-shadow:0 0 15px #00ffe5;
+    transition:0.4s;
+    position:relative;
+}
+
+.node:hover{
+    transform:scale(1.1);
+    box-shadow:0 0 30px #00ffe5;
+}
+
+video{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+/* SVG lines */
+svg{
+    position:absolute;
+    top:0;
+    left:0;
+    pointer-events:none;
+}
+
+/* MODAL FULLSCREEN */
+#modal{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.9);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+#modal video{
+    width:80%;
+    max-height:80%;
+    border-radius:20px;
+    box-shadow:0 0 40px #00ffe5;
+}
+
+#modal:active{
+    display:none;
+}
+
+/* CHERRY BLOSSOM */
+.petal{
+    position:fixed;
+    top:-20px;
+    width:15px;
+    height:15px;
+    background:pink;
+    border-radius:50%;
+    opacity:0.7;
+    animation: fall linear infinite;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(110vh) rotate(360deg);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🌳 Cây người yêu của Nguyễn Khánh Bằng 🌳</h1>
+
+<div id="tree-container"></div>
+<svg id="lines"></svg>
+
+<div id="modal" onclick="closeModal()">
+    <video controls autoplay></video>
+</div>
+
+<script>
+const totalNodes = 33;
+const container = document.getElementById("tree-container");
+const svg = document.getElementById("lines");
+
+/* ===== GENERATE FULL BINARY TREE ===== */
+let level = 0;
+let index = 1;
+
+while(index <= totalNodes){
+    const levelDiv = document.createElement("div");
+    levelDiv.className = "level";
+    const nodesInLevel = Math.pow(2, level);
+
+    for(let i=0;i<nodesInLevel && index<=totalNodes;i++){
+        const node = document.createElement("div");
+        node.className = "node";
+        node.dataset.index = index;
+
+        const video = document.createElement("video");
+
+        if(index === 1){
+            video.src = "Người yêu của Nguyễn Khánh Bằng.mp4";
+        } else {
+            video.src = `Người yêu của Nguyễn Khánh Bằng ${index}.mp4`;
+        }
+
+        video.controls = false;
+        node.appendChild(video);
+
+        node.onclick = () => openModal(video.src);
+
+        levelDiv.appendChild(node);
+        index++;
+    }
+
+    container.appendChild(levelDiv);
+    level++;
+}
+
+/* ===== DRAW CONNECTING LINES ===== */
+function drawLines(){
+    svg.innerHTML = "";
+    const nodes = document.querySelectorAll(".node");
+
+    svg.setAttribute("width", document.body.scrollWidth);
+    svg.setAttribute("height", document.body.scrollHeight);
+
+    nodes.forEach(node=>{
+        const i = parseInt(node.dataset.index);
+        const leftChild = document.querySelector(`.node[data-index="${i*2}"]`);
+        const rightChild = document.querySelector(`.node[data-index="${i*2+1}"]`);
+
+        [leftChild,rightChild].forEach(child=>{
+            if(child){
+                const p = node.getBoundingClientRect();
+                const c = child.getBoundingClientRect();
+
+                const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+                line.setAttribute("x1", p.left + p.width/2);
+                line.setAttribute("y1", p.top + p.height);
+                line.setAttribute("x2", c.left + c.width/2);
+                line.setAttribute("y2", c.top);
+                line.setAttribute("stroke","#00ffe5");
+                line.setAttribute("stroke-width","2");
+
+                svg.appendChild(line);
+            }
+        });
+    });
+}
+
+setTimeout(drawLines,500);
+window.addEventListener("resize", drawLines);
+
+/* ===== MODAL ZOOM ===== */
+function openModal(src){
+    const modal = document.getElementById("modal");
+    const video = modal.querySelector("video");
+    video.src = src;
+    modal.style.display = "flex";
+}
+
+function closeModal(){
+    const modal = document.getElementById("modal");
+    const video = modal.querySelector("video");
+    video.pause();
+    modal.style.display = "none";
+}
+
+/* ===== CHERRY BLOSSOM ===== */
+function createPetal(){
+    const petal = document.createElement("div");
+    petal.className = "petal";
+    petal.style.left = Math.random()*100 + "vw";
+    petal.style.animationDuration = (5 + Math.random()*5) + "s";
+    document.body.appendChild(petal);
+
+    setTimeout(()=> petal.remove(),10000);
+}
+
+setInterval(createPetal,300);
+
+</script>
+
+</body>
+</html>
