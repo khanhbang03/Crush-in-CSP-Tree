@@ -132,13 +132,7 @@ while(index <= totalNodes){
         node.className = "node";
 
         const video = document.createElement("video");
-
-        if(index === 1){
-            video.src = "Người yêu của Nguyễn Khánh Bằng.mp4";
-        } else {
-            video.src = `Người yêu của Nguyễn Khánh Bằng ${index}.mp4`;
-        }
-
+        video.src = `Người yêu của Nguyễn Khánh Bằng ${index}.mp4`;
         video.controls = false;
 
         node.appendChild(video);
